@@ -1,13 +1,13 @@
 const types = {
   a: {
     name: "Mirador", area: 86, beds: 2, baths: 2,
-    description: "Sala y comedor conectados con el balcón, cocina abierta y dos recámaras.",
-    gallery: [["living-a", "Sala con vista a la ciudad"], ["kitchen-a", "Cocina abierta"]],
+    description: "Sala y comedor junto a un balcón lineal, cocina abierta de un solo frente y dos recámaras.",
+    gallery: [["living-a", "Sala y balcón lineal"], ["kitchen-a", "Comedor y cocina lineal"]],
   },
   b: {
     name: "Horizonte", area: 124, beds: 3, baths: 3,
-    description: "Sala y comedor en esquina, terraza envolvente y tres recámaras.",
-    gallery: [["living-b", "Sala y comedor"], ["bedroom-b", "Recámara principal"]],
+    description: "Sala y comedor en esquina, cocina con isla, terraza envolvente y tres recámaras.",
+    gallery: [["living-b", "Sala y terraza envolvente"], ["kitchen-b", "Comedor y cocina con isla"]],
   },
 };
 
@@ -23,7 +23,7 @@ const planPreview = document.querySelector("#plan-preview");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const gallery = document.querySelector("#gallery-images");
 const fields = Object.fromEntries(
-  ["unit", "type-name", "area", "beds", "baths", "description", "plan-caption"]
+  ["unit", "type-name", "area", "beds", "baths", "description", "plan-caption", "gallery-title"]
     .map((id) => [id, document.getElementById(id)]),
 );
 let currentType;
@@ -48,6 +48,7 @@ function renderFloor(floor, animatePlan = false) {
   currentType = floor.type;
   fields.description.textContent = type.description;
   fields["plan-caption"].textContent = `Maqueta amueblada · Tipo ${type.name}`;
+  fields["gallery-title"].textContent = `Interiores · ${type.name}`;
   const revision = ++planRevision;
   for (const animation of planAnimations) animation.cancel();
   planAnimations = [];
@@ -68,8 +69,8 @@ function renderFloor(floor, animatePlan = false) {
     const figure = document.createElement("figure");
     const image = document.createElement("img");
     image.loading = "lazy";
-    image.width = 768;
-    image.height = 512;
+    image.width = 780;
+    image.height = 780;
     image.src = `assets/${file}.webp`;
     image.alt = label;
     const caption = document.createElement("figcaption");

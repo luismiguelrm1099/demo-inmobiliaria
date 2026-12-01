@@ -18,45 +18,37 @@
     </nav>
   </header>
   <main id="inicio">
-    <section class="hero" aria-labelledby="titulo">
+    <section class="hero" id="explorar" aria-labelledby="titulo">
       <div class="hero-copy">
-        <h1 id="titulo">Altura<br><em>del Valle</em></h1>
-        <p>Once pisos. Dos maneras de vivir la ciudad.</p>
-        <a class="action primary" href="#explorar">Explorar la torre</a>
-      </div>
-      <p class="hero-caption">Proyecto residencial ficticio</p>
-    </section>
-
-    <section class="explorer section" id="explorar" aria-labelledby="torre-titulo">
-      <div class="section-intro">
-        <h2 id="torre-titulo">Explora la torre</h2>
+        <h1 id="titulo">Altura<br> <em>del Valle</em></h1>
         <p>Selecciona un piso para conocer su departamento.</p>
       </div>
-      <div class="explorer-grid">
-        <div class="floor-picker">
-          <label for="floor-select">Elegir piso</label>
-          <select id="floor-select"></select>
+
+      <div class="floor-picker">
+        <label for="floor-select">Elegir piso</label>
+        <select id="floor-select"></select>
+      </div>
+
+      <div class="tower-view">
+        <img src="assets/tower.webp" alt="Fachada nocturna de Altura del Valle" width="1536" height="1024" fetchpriority="high">
+        <div class="hotspots" id="hotspots" role="group" aria-label="Pisos de la torre"></div>
+      </div>
+
+      <div class="selection">
+        <div class="unit-summary" aria-live="polite">
+          <p id="availability" class="status"></p>
+          <h2 id="unit"></h2>
+          <p id="type-name"></p>
+          <dl class="facts">
+            <div><dt>Superficie</dt><dd id="area"></dd></div>
+            <div><dt>Recámaras</dt><dd id="beds"></dd></div>
+            <div><dt>Baños</dt><dd id="baths"></dd></div>
+          </dl>
         </div>
-        <div class="tower-view">
-          <img src="assets/tower.webp" alt="Fachada nocturna de Altura del Valle" width="1536" height="1024" loading="lazy">
-          <div class="hotspots" id="hotspots" aria-label="Selección de piso en la fachada"></div>
-        </div>
-        <div class="selection">
-          <div class="unit-summary" aria-live="polite">
-            <p id="availability" class="status"></p>
-            <h3 id="unit"></h3>
-            <p id="type-name"></p>
-            <dl class="facts">
-              <div><dt>Superficie</dt><dd id="area"></dd></div>
-              <div><dt>Recámaras</dt><dd id="beds"></dd></div>
-              <div><dt>Baños</dt><dd id="baths"></dd></div>
-            </dl>
-          </div>
-          <a class="plan-preview" href="#residencia">
-            <img id="plan-preview" src="assets/plan-a.webp" alt="" width="768" height="768">
-            <span>Ampliar distribución</span>
-          </a>
-        </div>
+        <a class="plan-preview" href="#residencia">
+          <img id="plan-preview" src="assets/plan-a.webp" alt="" width="768" height="768">
+          <span>Ampliar distribución</span>
+        </a>
       </div>
     </section>
 

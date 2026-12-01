@@ -26,15 +26,86 @@ const fields = Object.fromEntries(
   ["unit", "type-name", "area", "beds", "baths", "description", "plan-caption", "gallery-title"]
     .map((id) => [id, document.getElementById(id)]),
 );
+const viewerStage = document.querySelector("#viewer-stage");
+const viewerLaunch = document.querySelector("#viewer-launch");
+const viewerViews = document.querySelector("#viewer-views");
+const viewerStatus = document.querySelector("#viewer-status");
+let viewerPromise;
+let activeView = "plan";
+let displayedType;
+let viewerRevision = 0;
+let floorEffect;
+let currentFloor;
 let currentType;
+
+async function showViewer(view, motion) {
+  activeView = view;
+  const revision = ++viewerRevision;
+  const type = currentType;
+  const existingCanvas = viewerStage.querySelector("canvas");
+  if (type !== displayedType) {
+    if (existingCanvas) existingCanvas.hidden = true;
+    plan.hidden = false;
+    viewerStatus.textContent = "Cargando modelo 3D…";
+  }
+  try {
+    viewerPromise ??= import("./viewer.js").then(({ createViewer }) => createViewer(viewerStage)).catch((error) => {
+      viewerPromise = undefined;
+      throw error;
+    });
+    const viewer = await viewerPromise;
+    const model = await viewer.load(type);
+    if (revision !== viewerRevision) return;
+    const canvas = viewerStage.querySelector("canvas");
+    viewer.show(type, model, view, motion && !reducedMotion.matches);
+    displayedType = type;
+    canvas.hidden = false;
+    plan.hidden = true;
+    let viewLabel;
+    for (const button of viewerViews.children) {
+      const selected = button.dataset.view === view;
+      button.setAttribute("aria-pressed", selected);
+      if (selected) viewLabel = button.textContent;
+    }
+    fields["plan-caption"].textContent = `${viewLabel} · Tipo ${types[type].name}`;
+    viewerViews.hidden = false;
+    viewerStatus.textContent = view === "plan"
+      ? "Arrastra para girar la maqueta. Usa la rueda o dos dedos para acercarte."
+      : "Arrastra para mirar alrededor. Elige otra vista para cambiar de habitación.";
+    viewerLaunch.textContent = "Volver a la maqueta 3D";
+  } catch {
+    if (revision !== viewerRevision) return;
+    viewerViews.hidden = true;
+    viewerStatus.textContent = "El visor 3D no está disponible en este navegador. Puedes consultar la maqueta y las imágenes del mismo modelo.";
+  }
+}
+
+viewerLaunch.addEventListener("click", (event) => showViewer("plan", event.detail > 0));
+document.querySelector(".plan-preview").addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  showViewer("plan", event.detail > 0);
+});
+for (const button of viewerViews.children) {
+  button.addEventListener("click", (event) => showViewer(button.dataset.view, event.detail > 0));
+}
 let planAnimations = [];
 let planRevision = 0;
 
 function renderFloor(floor, animatePlan = false) {
   const type = types[floor.type];
   select.value = floor.number;
+  const floorChanged = currentFloor !== floor.number;
+  currentFloor = floor.number;
   for (const button of hotspots.children) {
-    button.setAttribute("aria-pressed", Number(button.dataset.floor) === floor.number);
+    const selected = Number(button.dataset.floor) === floor.number;
+    button.setAttribute("aria-pressed", selected);
+    if (selected && floorChanged && animatePlan && !reducedMotion.matches) {
+      floorEffect?.cancel();
+      floorEffect = button.animate([{ opacity: .5 }, { opacity: 1 }], {
+        duration: 150,
+        easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+      });
+    }
   }
   availability.textContent = floor.reserved ? "Reservado" : "Disponible";
   availability.dataset.reserved = floor.reserved;
@@ -46,6 +117,7 @@ function renderFloor(floor, animatePlan = false) {
   if (currentType === floor.type) return;
 
   currentType = floor.type;
+  if (viewerPromise) showViewer(activeView, false);
   fields.description.textContent = type.description;
   fields["plan-caption"].textContent = `Maqueta amueblada · Tipo ${type.name}`;
   fields["gallery-title"].textContent = `Interiores · ${type.name}`;

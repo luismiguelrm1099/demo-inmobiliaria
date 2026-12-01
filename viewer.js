@@ -5,16 +5,19 @@ import { GLTFLoader } from "./vendor/three/loaders/GLTFLoader.js";
 
 const views = {
   a: {
-    plan: [[10, 13.3, 14.2], [0, 0, .4]],
-    living: [[2.44, 1.48, -.17], [1.72, .93, 4.3]],
-    kitchen: [[2.8, 1.55, 1.12], [2.14, 1.05, -4.45]],
-    bedroom: [[-1.95, 1.55, 4.06], [-3.26, .95, 1.05]],
-    exterior: [[1.5, 1.53, 5.12], [1.5, 1.6, 24]],
+    plan: [[13.4, 19.4, 14.2], [.13, .35, .58], 39],
+    living: [[4.07, 1.49, -.03], [1.65, 1.16, 4.62], 59],
+    kitchen: [[.09, 1.54, 1.86], [2.17, 1.24, -3.67], 55],
+    bedroom: [[-2.59, 1.55, 4.14], [-4.30, .95, 3.1], 65],
+    bathroom: [[-2.61, 1.55, .68], [-2.0, 1.04, 1.43], 71],
+    exterior: [[1.91, 1.53, 5.09], [1.91, 1.6, 24], 57],
   },
   b: {
-    plan: [[11.5, 14, 13.8], [2.5, .35, .78], 43],
+    plan: [[15.8, 21.5, 16.9], [.15, .35, .7], 39],
     living: [[4.79, 1.49, -.03], [1.94, 1.16, 5.5], 59],
     kitchen: [[.1, 1.54, 2.21], [2.55, 1.24, -4.37], 55],
+    bedroom: [[-3.05, 1.57, 4.93], [-4.85, .93, 4.21], 65],
+    bathroom: [[-3.07, 1.57, 2.7], [-2.4, 1.04, 3.62], 71],
     exterior: [[2.25, 1.53, 6.05], [2.25, 1.6, 24], 57],
   },
 };
@@ -93,7 +96,6 @@ export function createViewer(stage) {
   scene.add(warmFill);
 
   const draco = new DRACOLoader().setDecoderPath(new URL("./vendor/three/draco/", import.meta.url).href);
-  const loader = new GLTFLoader().setDRACOLoader(draco);
   let detailedLoader;
   function loadDetailed() {
     detailedLoader ??= import("./vendor/three/loaders/KTX2Loader.js").then(({ KTX2Loader }) => {
@@ -143,8 +145,7 @@ export function createViewer(stage) {
     async load(nextType) {
       if (!models.has(nextType)) {
         const asset = new URL(`./assets/3d/departamento-${nextType}.glb`, import.meta.url);
-        const modelLoader = nextType === "b" ? loadDetailed() : Promise.resolve(loader);
-        models.set(nextType, modelLoader.then((selected) => selected.loadAsync(asset.href)).then(({ scene: apartment }) => {
+        models.set(nextType, loadDetailed().then((selected) => selected.loadAsync(asset.href)).then(({ scene: apartment }) => {
           apartment.traverse((object) => {
             if (object.isMesh) object.castShadow = object.receiveShadow = true;
             if (/^(Plafón|Aro_empotrado|Difusor_empotrado|Cable_colgante|Campana_de_vidrio_opal)/.test(object.name)) {
@@ -175,21 +176,16 @@ export function createViewer(stage) {
       view = nextView;
       const overview = view === "plan";
       const [position, target, fov = overview ? 43 : 62] = views[type][view];
-      if (type === "a") {
-        model.getObjectByName("UpperWalls").visible = !overview;
-        model.getObjectByName("Ceiling").visible = !overview;
-      } else {
-        model.traverse((object) => {
-          if (/^(Plafón|Aro_empotrado|Difusor_empotrado|Cable_colgante|Campana_de_vidrio_opal)/.test(object.name)) {
-            object.visible = !overview;
-          }
-        });
-      }
-      warmFill.visible = type === "b" && !overview && view !== "exterior";
+      model.traverse((object) => {
+        if (/^(Plafón|Aro_empotrado|Difusor_empotrado|Cable_colgante|Campana_de_vidrio_opal)/.test(object.name)) {
+          object.visible = !overview;
+        }
+      });
+      warmFill.visible = !overview && view !== "exterior";
       floor.visible = overview;
       scene.background = overview ? new THREE.Color(0xc4b6a3) : horizon;
       scene.backgroundIntensity = 1;
-      scene.environment = type === "b" ? horizon : null;
+      scene.environment = horizon;
       scene.environmentIntensity = .52;
       controls.enabled = overview;
       camera.fov = fov;

@@ -12,15 +12,19 @@ En **Settings → Pages**, elige **Deploy from a branch**, selecciona `main` y `
 
 Los datos de ejemplo se editan en `app.js`. Las imágenes de `assets/` son ilustrativas.
 
-## Recorrido 3D
+## Recorrido y modelos
 
-El visor WebGL se carga al abrir la distribución. La maqueta se puede girar y acercar. Mirador tiene cámaras de sala, cocina y recámara. El piloto detallado de Horizonte abarca sala, cocina y terraza. La cámara exterior de ambas tipologías usa el mismo fondo ilustrativo en todos los pisos. La galería ilustrativa, con acabado fotográfico, se abre de forma independiente al visor. Las vistas de Horizonte parten de los renders del piloto de Blender.
+Horizonte ofrece un recorrido 360° en `recorrido-horizonte/`, con diez panoramas de la misma escena de Blender. Los marcadores enlazan los espacios y el recorrido conserva la unidad seleccionada al regresar a la torre. La escala es conceptual.
 
-Three.js y los decodificadores Draco y KTX2 se sirven desde `vendor/three/`. Los modelos GLB incluyen `KHR_draco_mesh_compression` y Horizonte añade `KHR_texture_basisu`. El mobiliario y los materiales de Horizonte incorporan recursos CC0 de [Poly Haven](https://polyhaven.com/license). El sitio terminado sigue siendo estático y no necesita instalar dependencias en Coolify.
+Las dos tipologías incluyen una maqueta WebGL de su distribución completa y una galería de imágenes independiente. La vista exterior se comparte entre todos los pisos. Los GLB usan compresión Draco y texturas KTX2. Three.js y Pannellum están incluidos como archivos estáticos, por lo que Coolify puede servir el repositorio con la estrategia **Static**. El mobiliario y los materiales incorporan recursos CC0 de [Poly Haven](https://polyhaven.com/license).
 
-Para regenerar el modelo conceptual de Mirador desde la raíz del repositorio:
+## Escena fuente
+
+El montaje de Blender está en `tools/construir-departamentos.py`. Requiere Blender con Cycles y Python con Pillow para preparar los recursos. Desde la raíz:
 
 ```sh
-npm install --prefix tools --no-save --no-package-lock three@0.180.0 @gltf-transform/core@4.2.1 @gltf-transform/extensions@4.2.1 @gltf-transform/functions@4.2.1 draco3dgltf@1.5.7
-node tools/build-models.mjs
+python3 tools/descargar-recursos-3d.py /tmp/altura-recursos
+blender -b --python tools/construir-departamentos.py -- --assets /tmp/altura-recursos --output /tmp/altura-horizonte --exterior assets/exterior-neutro.webp
 ```
+
+Añade `--mirador` y usa otra carpeta de salida para construir Mirador. Para renderizar las vistas esféricas de Horizonte, añade `--renders-only --panoramas --panorama-width 4096`. Estas operaciones son de autoría y no forman parte del despliegue estático.

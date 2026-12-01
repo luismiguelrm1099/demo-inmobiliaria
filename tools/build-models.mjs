@@ -220,4 +220,4 @@ function apartment(horizonte) {
 const binary = await new GLTFExporter().parseAsync(apartment(false), { binary: true });
 const document = await io.readBinary(new Uint8Array(binary));
 await document.transform(draco({ method: "edgebreaker" }));
-await io.write(`${output}departamento-a.glb`, document);
+await io.write(`${output}mirador-conceptual.glb`, document);

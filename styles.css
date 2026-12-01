@@ -171,3 +171,6 @@ figcaption { padding-top: .6rem; }
 }
 .gallery-link:hover { color: var(--paper); }
 .gallery-note { margin-top: .6rem; color: var(--muted); }
+
+.viewer-tour-link { display: inline-flex; align-items: center; text-decoration: none; margin-inline-end: .4rem; }
+.viewer-tour-link[hidden] { display: none; }

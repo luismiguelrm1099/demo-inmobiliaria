@@ -7,7 +7,7 @@ const types = {
   b: {
     name: "Horizonte", area: 124, beds: 3, baths: 3,
     description: "Sala y comedor en esquina, cocina con isla, terraza envolvente y tres recámaras.",
-    viewerNote: "El recorrido 3D de Horizonte abarca sala, cocina y terraza.",
+    tour: true,
     gallery: [
       ["living-b", "Sala y terraza envolvente"],
       ["kitchen-b", "Comedor y cocina con isla"],
@@ -35,7 +35,10 @@ const viewerStage = document.querySelector("#viewer-stage");
 const viewerLaunch = document.querySelector("#viewer-launch");
 const viewerViews = document.querySelector("#viewer-views");
 const viewerStatus = document.querySelector("#viewer-status");
-const viewerNote = document.querySelector("#viewer-note");
+const tourLaunch = document.querySelector("#tour-launch");
+const explore = document.querySelector(".plan-preview");
+const exploreLabel = document.querySelector("#explore-label");
+const exploreDetail = document.querySelector("#explore-detail");
 let viewerPromise;
 let activeView = "plan";
 let displayedType;
@@ -46,8 +49,6 @@ let currentType;
 
 async function showViewer(view, motion) {
   const type = currentType;
-  const requestedButton = viewerViews.querySelector(`[data-view="${view}"]`);
-  if (requestedButton?.dataset.type && requestedButton.dataset.type !== type) view = "plan";
   activeView = view;
   const revision = ++viewerRevision;
   const existingCanvas = viewerStage.querySelector("canvas");
@@ -71,7 +72,6 @@ async function showViewer(view, motion) {
     plan.hidden = true;
     let viewLabel;
     for (const button of viewerViews.children) {
-      button.hidden = Boolean(button.dataset.type && button.dataset.type !== type);
       const selected = button.dataset.view === view;
       button.setAttribute("aria-pressed", selected);
       if (selected) viewLabel = button.textContent;
@@ -92,8 +92,8 @@ async function showViewer(view, motion) {
 }
 
 viewerLaunch.addEventListener("click", (event) => showViewer("plan", event.detail > 0));
-document.querySelector(".plan-preview").addEventListener("click", (event) => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+explore.addEventListener("click", (event) => {
+  if (types[currentType].tour || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   showViewer("plan", event.detail > 0);
 });
 for (const button of viewerViews.children) {
@@ -125,13 +125,18 @@ function renderFloor(floor, animatePlan = false) {
   fields.area.textContent = `${type.area} m²`;
   fields.beds.textContent = type.beds;
   fields.baths.textContent = type.baths;
+  const tourUrl = `recorrido-horizonte/?piso=${floor.number}`;
+  tourLaunch.hidden = !type.tour;
+  tourLaunch.href = tourUrl;
+  explore.href = type.tour ? tourUrl : "#residencia";
+  exploreLabel.textContent = type.tour ? "Recorrer en 360°" : "Explorar en 3D";
+  exploreDetail.textContent = type.tour ? "Sala, terraza, recámaras y baños" : "Maqueta, interior y exterior";
   if (currentType === floor.type) return;
 
   currentType = floor.type;
   if (viewerPromise) showViewer(activeView, false);
   fields.description.textContent = type.description;
-  viewerNote.textContent = type.viewerNote ?? "";
-  viewerNote.hidden = !type.viewerNote;
+  viewerLaunch.textContent = type.tour ? "Ver maqueta 3D" : "Abrir recorrido 3D";
   fields["plan-caption"].textContent = `Maqueta amueblada · Tipo ${type.name}`;
   fields["gallery-title"].textContent = `Galería · ${type.name}`;
   const revision = ++planRevision;
@@ -183,4 +188,5 @@ for (const floor of [...floors].reverse()) {
   hotspots.append(button);
 }
 select.addEventListener("change", () => renderFloor(floors[Number(select.value) - 1], !select.matches(":focus-visible")));
-renderFloor(floors[5]);
+const requestedFloor = Number(new URLSearchParams(location.search).get("piso"));
+renderFloor(floors[requestedFloor - 1] ?? floors[5]);

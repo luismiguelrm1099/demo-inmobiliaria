@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151a20">
+  <title>Horizonte · Recorrido 360°</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/pannellum/pannellum.css">
+  <link rel="stylesheet" href="tour.css">
+  <script src="../vendor/pannellum/pannellum.js" defer></script>
+  <script src="tour.js" defer></script>
+</head>
+<body class="tour-page">
+  <header class="header">
+    <a class="brand" href="../">Altura <i>del Valle</i></a>
+    <nav aria-label="Navegación"><a id="back-to-tower" href="../#explorar">Volver a la torre</a></nav>
+  </header>
+  <main class="tour-main">
+    <header class="tour-intro">
+      <h1>Recorre <em>Horizonte</em></h1>
+      <p>Arrastra para mirar alrededor. Elige un espacio en la imagen o en la lista.</p>
+    </header>
+    <div class="tour-grid">
+      <section class="tour-viewport" aria-label="Recorrido panorámico">
+        <div id="panorama"></div>
+        <p class="tour-status" role="status" id="tour-status">Cargando vista de la sala…</p>
+        <p class="tour-disclaimer">Distribución y acabados ilustrativos. La vista exterior se comparte entre pisos.</p>
+        <a id="tour-fallback" href="../#galeria" hidden>Ver la galería de Horizonte</a>
+      </section>
+      <aside class="tour-sidebar" aria-label="Espacios del departamento">
+        <h2>Espacios</h2>
+        <a id="tour-plan" class="tour-plan" href="../?piso=8#residencia">Ver la distribución completa</a>
+        <div id="rooms"></div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

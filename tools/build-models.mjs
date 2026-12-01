@@ -217,9 +217,7 @@ function apartment(horizonte) {
   return group;
 }
 
-for (const [type, isHorizonte] of [["a", false], ["b", true]]) {
-  const binary = await new GLTFExporter().parseAsync(apartment(isHorizonte), { binary: true });
-  const document = await io.readBinary(new Uint8Array(binary));
-  await document.transform(draco({ method: "edgebreaker" }));
-  await io.write(`${output}departamento-${type}.glb`, document);
-}
+const binary = await new GLTFExporter().parseAsync(apartment(false), { binary: true });
+const document = await io.readBinary(new Uint8Array(binary));
+await document.transform(draco({ method: "edgebreaker" }));
+await io.write(`${output}departamento-a.glb`, document);

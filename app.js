@@ -7,7 +7,12 @@ const types = {
   b: {
     name: "Horizonte", area: 124, beds: 3, baths: 3,
     description: "Sala y comedor en esquina, cocina con isla, terraza envolvente y tres recámaras.",
-    gallery: [["living-b", "Sala y terraza envolvente"], ["kitchen-b", "Comedor y cocina con isla"]],
+    viewerNote: "El recorrido 3D de Horizonte abarca sala, cocina y terraza.",
+    gallery: [
+      ["living-b", "Sala y terraza envolvente"],
+      ["kitchen-b", "Comedor y cocina con isla"],
+      ["terrace-b", "Terraza y vista exterior"],
+    ],
   },
 };
 
@@ -30,6 +35,7 @@ const viewerStage = document.querySelector("#viewer-stage");
 const viewerLaunch = document.querySelector("#viewer-launch");
 const viewerViews = document.querySelector("#viewer-views");
 const viewerStatus = document.querySelector("#viewer-status");
+const viewerNote = document.querySelector("#viewer-note");
 let viewerPromise;
 let activeView = "plan";
 let displayedType;
@@ -39,9 +45,11 @@ let currentFloor;
 let currentType;
 
 async function showViewer(view, motion) {
+  const type = currentType;
+  const requestedButton = viewerViews.querySelector(`[data-view="${view}"]`);
+  if (requestedButton?.dataset.type && requestedButton.dataset.type !== type) view = "plan";
   activeView = view;
   const revision = ++viewerRevision;
-  const type = currentType;
   const existingCanvas = viewerStage.querySelector("canvas");
   if (type !== displayedType) {
     if (existingCanvas) existingCanvas.hidden = true;
@@ -63,20 +71,23 @@ async function showViewer(view, motion) {
     plan.hidden = true;
     let viewLabel;
     for (const button of viewerViews.children) {
+      button.hidden = Boolean(button.dataset.type && button.dataset.type !== type);
       const selected = button.dataset.view === view;
       button.setAttribute("aria-pressed", selected);
       if (selected) viewLabel = button.textContent;
     }
     fields["plan-caption"].textContent = `${viewLabel} · Tipo ${types[type].name}`;
     viewerViews.hidden = false;
-    viewerStatus.textContent = view === "plan"
-      ? "Arrastra para girar la maqueta. Usa la rueda o dos dedos para acercarte."
-      : "Arrastra para mirar alrededor. Elige otra vista para cambiar de habitación.";
+    const viewHints = {
+      plan: "Arrastra para girar la maqueta. Usa la rueda o dos dedos para acercarte.",
+      exterior: "Arrastra para mirar el horizonte. La vista ilustrativa se comparte entre todos los pisos.",
+    };
+    viewerStatus.textContent = viewHints[view] ?? "Arrastra para mirar alrededor.";
     viewerLaunch.textContent = "Volver a la maqueta 3D";
   } catch {
     if (revision !== viewerRevision) return;
     viewerViews.hidden = true;
-    viewerStatus.textContent = "El visor 3D no está disponible en este navegador. Puedes consultar la maqueta y las imágenes del mismo modelo.";
+    viewerStatus.textContent = "El visor 3D no está disponible en este navegador. Puedes consultar la maqueta y la galería de imágenes.";
   }
 }
 
@@ -119,8 +130,10 @@ function renderFloor(floor, animatePlan = false) {
   currentType = floor.type;
   if (viewerPromise) showViewer(activeView, false);
   fields.description.textContent = type.description;
+  viewerNote.textContent = type.viewerNote ?? "";
+  viewerNote.hidden = !type.viewerNote;
   fields["plan-caption"].textContent = `Maqueta amueblada · Tipo ${type.name}`;
-  fields["gallery-title"].textContent = `Interiores · ${type.name}`;
+  fields["gallery-title"].textContent = `Galería · ${type.name}`;
   const revision = ++planRevision;
   for (const animation of planAnimations) animation.cancel();
   planAnimations = [];
@@ -136,18 +149,25 @@ function renderFloor(floor, animatePlan = false) {
       );
     }, () => {});
   }
-  plan.alt = `Vista isométrica del departamento ${type.name}, con ${type.beds} recámaras`;
+  plan.alt = `Maqueta amueblada de la tipología ${type.name}`;
   gallery.replaceChildren(...type.gallery.map(([file, label]) => {
     const figure = document.createElement("figure");
     const image = document.createElement("img");
     image.loading = "lazy";
-    image.width = 780;
-    image.height = 780;
+    image.width = 1280;
+    image.height = 854;
     image.src = `assets/${file}.webp`;
     image.alt = label;
+    const link = document.createElement("a");
+    link.className = "gallery-image-link";
+    link.href = image.src;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.setAttribute("aria-label", `Abrir imagen de ${label.toLowerCase()} en otra pestaña`);
+    link.append(image);
     const caption = document.createElement("figcaption");
     caption.textContent = label;
-    figure.append(image, caption);
+    figure.append(link, caption);
     return figure;
   }));
 }

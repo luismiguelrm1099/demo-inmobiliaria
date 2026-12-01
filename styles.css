@@ -82,7 +82,12 @@ h2 { font-size: clamp(2.5rem, 5vw, 4.1rem); line-height: 1.05; }
 #plan { aspect-ratio: 1; object-fit: cover; background: #eeeadf; }
 figcaption { padding-top: .6rem; }
 .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 1.65rem; }
-.gallery img { aspect-ratio: 1; object-fit: cover; background: #eae8dc; }
+@media (min-width: 960px) {
+  .gallery-grid:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.gallery-image-link { display: block; border-radius: 12px; }
+.gallery-image-link:hover { outline: 1px solid #8b7455; outline-offset: 3px; }
+.gallery img { aspect-ratio: 3/2; border-radius: 12px; object-fit: cover; background: #eae8dc; }
 .footer p { font-size: .875rem; text-align: right; }
 @media (max-width: 1000px) {
   .hero {
@@ -146,7 +151,7 @@ figcaption { padding-top: .6rem; }
   position: absolute; inset: 0; width: 100%; height: 100%; display: block;
   cursor: grab; touch-action: none;
 }
-#plan[hidden], .viewer-stage canvas[hidden], .viewer-views[hidden] { display: none; }
+#plan[hidden], .viewer-stage canvas[hidden], .viewer-views[hidden], .viewer-views button[hidden] { display: none; }
 .viewer-stage canvas:active { cursor: grabbing; }
 .viewer-launch, .viewer-views button {
   font: inherit; font-weight: 650; cursor: pointer; min-height: 44px;
@@ -159,3 +164,10 @@ figcaption { padding-top: .6rem; }
 .viewer-views { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .8rem; }
 .residence .viewer-status { margin-top: .45rem; max-width: none; font-size: .875rem; }
 .viewer-status:empty { display: none; }
+
+.gallery-link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  margin-top: .35rem; color: #e5d2ae; font-size: .9rem; font-weight: 650;
+}
+.gallery-link:hover { color: var(--paper); }
+.gallery-note { margin-top: .6rem; color: var(--muted); }

@@ -14,11 +14,11 @@ Los datos de ejemplo se editan en `app.js`. Las imágenes de `assets/` son ilust
 
 ## Recorrido 3D
 
-El visor WebGL se carga al abrir la distribución. La maqueta se puede girar y acercar. Las cámaras de sala, cocina y recámara muestran el mismo modelo a la altura de los ojos. Las imágenes de respaldo y la galería se capturaron desde ese modelo.
+El visor WebGL se carga al abrir la distribución. La maqueta se puede girar y acercar. Mirador tiene cámaras de sala, cocina y recámara. El piloto detallado de Horizonte abarca sala, cocina y terraza. La cámara exterior de ambas tipologías usa el mismo fondo ilustrativo en todos los pisos. La galería ilustrativa, con acabado fotográfico, se abre de forma independiente al visor. Las vistas de Horizonte parten de los renders del piloto de Blender.
 
-Three.js y el decodificador Draco se sirven desde `vendor/three/`. Los modelos GLB incluyen la extensión `KHR_draco_mesh_compression`. El sitio terminado sigue siendo estático y no necesita instalar dependencias en Coolify.
+Three.js y los decodificadores Draco y KTX2 se sirven desde `vendor/three/`. Los modelos GLB incluyen `KHR_draco_mesh_compression` y Horizonte añade `KHR_texture_basisu`. El mobiliario y los materiales de Horizonte incorporan recursos CC0 de [Poly Haven](https://polyhaven.com/license). El sitio terminado sigue siendo estático y no necesita instalar dependencias en Coolify.
 
-Para regenerar los modelos conceptuales desde la raíz del repositorio:
+Para regenerar el modelo conceptual de Mirador desde la raíz del repositorio:
 
 ```sh
 npm install --prefix tools --no-save --no-package-lock three@0.180.0 @gltf-transform/core@4.2.1 @gltf-transform/extensions@4.2.1 @gltf-transform/functions@4.2.1 draco3dgltf@1.5.7

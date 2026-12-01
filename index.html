@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151a20">
+  <meta name="description" content="Explora los pisos y departamentos de Altura del Valle, una demo inmobiliaria interactiva.">
+  <title>Altura del Valle · Residencias</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="#inicio">Altura <i>del Valle</i></a>
+    <nav aria-label="Navegación principal">
+      <a href="#explorar">La torre</a>
+      <a href="#residencia">Departamentos</a>
+    </nav>
+  </header>
+  <main id="inicio">
+    <section class="hero" aria-labelledby="titulo">
+      <div class="hero-copy">
+        <h1 id="titulo">Altura<br><em>del Valle</em></h1>
+        <p>Once pisos. Dos maneras de vivir la ciudad.</p>
+        <a class="action primary" href="#explorar">Explorar la torre</a>
+      </div>
+      <p class="hero-caption">Proyecto residencial ficticio</p>
+    </section>
+
+    <section class="explorer section" id="explorar" aria-labelledby="torre-titulo">
+      <div class="section-intro">
+        <h2 id="torre-titulo">Explora la torre</h2>
+        <p>Selecciona un piso para conocer su departamento.</p>
+      </div>
+      <div class="explorer-grid">
+        <div class="tower-view">
+          <img src="assets/tower.webp" alt="Fachada nocturna de Altura del Valle" width="1536" height="1024" loading="lazy">
+          <div class="hotspots" id="hotspots" aria-label="Selección de piso en la fachada"></div>
+        </div>
+        <div class="selection">
+          <label for="floor-select">Piso</label>
+          <select id="floor-select"></select>
+          <div class="unit-summary" aria-live="polite">
+            <p id="availability" class="status"></p>
+            <h3 id="unit"></h3>
+            <p id="type-name"></p>
+            <dl class="facts">
+              <div><dt>Superficie</dt><dd id="area"></dd></div>
+              <div><dt>Recámaras</dt><dd id="beds"></dd></div>
+              <div><dt>Baños</dt><dd id="baths"></dd></div>
+            </dl>
+          </div>
+          <a class="action dark" href="#residencia">Ver distribución</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="residence" id="residencia" aria-labelledby="residence-title">
+      <div class="section residence-grid">
+        <div>
+          <h2 id="residence-title">Dentro del departamento</h2>
+          <p id="description"></p>
+          <p class="disclaimer">Renders ilustrativos y datos de ejemplo.</p>
+        </div>
+        <figure>
+          <img id="plan" width="768" height="768" loading="lazy" src="assets/plan-a.webp" alt="Maqueta amueblada del departamento">
+          <figcaption id="plan-caption"></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="section gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Interiores</h2>
+      <div id="gallery-images" class="gallery-grid"></div>
+    </section>
+  </main>
+  <footer class="header footer">
+    <a class="brand" href="#inicio">Altura <i>del Valle</i></a>
+    <p>Demo inmobiliaria · Proyecto ficticio</p>
+  </footer>
+</body>
+</html>

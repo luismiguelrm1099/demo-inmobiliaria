@@ -33,13 +33,15 @@
         <p>Selecciona un piso para conocer su departamento.</p>
       </div>
       <div class="explorer-grid">
+        <div class="floor-picker">
+          <label for="floor-select">Elegir piso</label>
+          <select id="floor-select"></select>
+        </div>
         <div class="tower-view">
           <img src="assets/tower.webp" alt="Fachada nocturna de Altura del Valle" width="1536" height="1024" loading="lazy">
           <div class="hotspots" id="hotspots" aria-label="Selección de piso en la fachada"></div>
         </div>
         <div class="selection">
-          <label for="floor-select">Piso</label>
-          <select id="floor-select"></select>
           <div class="unit-summary" aria-live="polite">
             <p id="availability" class="status"></p>
             <h3 id="unit"></h3>
@@ -50,7 +52,10 @@
               <div><dt>Baños</dt><dd id="baths"></dd></div>
             </dl>
           </div>
-          <a class="action dark" href="#residencia">Ver distribución</a>
+          <a class="plan-preview" href="#residencia">
+            <img id="plan-preview" src="assets/plan-a.webp" alt="" width="768" height="768">
+            <span>Ampliar distribución</span>
+          </a>
         </div>
       </div>
     </section>

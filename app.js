@@ -19,14 +19,18 @@ const select = document.querySelector("#floor-select");
 const hotspots = document.querySelector("#hotspots");
 const availability = document.querySelector("#availability");
 const plan = document.querySelector("#plan");
+const planPreview = document.querySelector("#plan-preview");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const gallery = document.querySelector("#gallery-images");
 const fields = Object.fromEntries(
   ["unit", "type-name", "area", "beds", "baths", "description", "plan-caption"]
     .map((id) => [id, document.getElementById(id)]),
 );
 let currentType;
+let planAnimations = [];
+let planRevision = 0;
 
-function renderFloor(floor) {
+function renderFloor(floor, animatePlan = false) {
   const type = types[floor.type];
   select.value = floor.number;
   for (const button of hotspots.children) {
@@ -44,7 +48,21 @@ function renderFloor(floor) {
   currentType = floor.type;
   fields.description.textContent = type.description;
   fields["plan-caption"].textContent = `Maqueta amueblada · Tipo ${type.name}`;
-  plan.src = `assets/plan-${floor.type}.webp`;
+  const revision = ++planRevision;
+  for (const animation of planAnimations) animation.cancel();
+  planAnimations = [];
+  plan.src = planPreview.src = `assets/plan-${floor.type}.webp`;
+  if (animatePlan && !reducedMotion.matches) {
+    planPreview.decode().then(() => {
+      if (revision !== planRevision || reducedMotion.matches) return;
+      planAnimations = [planPreview, plan].map((image) =>
+        image.animate([{ opacity: 0.65 }, { opacity: 1 }], {
+          duration: 150,
+          easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+        }),
+      );
+    }, () => {});
+  }
   plan.alt = `Vista isométrica del departamento ${type.name}, con ${type.beds} recámaras`;
   gallery.replaceChildren(...type.gallery.map(([file, label]) => {
     const figure = document.createElement("figure");
@@ -68,8 +86,8 @@ for (const floor of [...floors].reverse()) {
   button.type = "button";
   button.dataset.floor = floor.number;
   button.setAttribute("aria-label", `Piso ${floor.number}`);
-  button.addEventListener("click", () => renderFloor(floor));
+  button.addEventListener("click", (event) => renderFloor(floor, event.detail > 0));
   hotspots.append(button);
 }
-select.addEventListener("change", () => renderFloor(floors[Number(select.value) - 1]));
+select.addEventListener("change", () => renderFloor(floors[Number(select.value) - 1], !select.matches(":focus-visible")));
 renderFloor(floors[5]);

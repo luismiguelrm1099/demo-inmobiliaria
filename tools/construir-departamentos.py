@@ -377,7 +377,19 @@ area("Luz suave lateral",(8.2,.2,3.6),(2.0,.5,.8),465,(1,.88,.70),6.0,3.6)
 west, corridor_wall = -5.98, -2.12
 box("Losa privada", ((west+left)/2,cy,-.14), (left-west,depth,.28), floor_mat,.015,uv=2.55)
 box("Plafón ala privada", ((west+left)/2,cy,height+.07), (left-west,depth+.18,.14), ivory,.015,ceiling)
-box("Muro norte privado", ((west+left)/2,rear+.09,height/2), (left-west,.18,height), plaster,uv=1.5)
+# The hall entrance is a closed door in a real opening in the north wall.
+entry_x, entry_width, entry_height = -1.485, 1.04, 2.16
+entry_left, entry_right = entry_x-entry_width/2, entry_x+entry_width/2
+for x0, x1 in ((west,entry_left),(entry_right,left)):
+    box("Muro de acceso", ((x0+x1)/2,rear+.09,height/2), (x1-x0,.18,height), plaster,uv=1.5)
+box("Dintel de entrada", (entry_x,rear+.09,(entry_height+height)/2), (entry_width,.18,height-entry_height), plaster,uv=1.5)
+for x in (entry_left+.031,entry_right-.031):
+    box("Jamba de entrada", (x,rear+.059,entry_height/2), (.062,.225,entry_height), oak,.007,uv=1.7)
+box("Marco superior de entrada", (entry_x,rear+.059,entry_height-.033), (entry_width,.225,.066), oak,.007,uv=1.7)
+box("Puerta principal", (entry_x,rear+.065,1.051), (.90,.065,2.084), oak,.011,uv=1.3)
+box("Cerradura de entrada", (entry_x+.34,rear+.021,1.035), (.043,.027,.19), dark,.007)
+box("Manija de entrada", (entry_x+.276,rear-.018,1.06), (.15,.079,.027), steel,.008)
+box("Umbral de entrada", (entry_x,rear+.025,.012), (entry_width,.21,.024), stone,.004)
 box("Muro sur privado", ((west+left)/2,front-.09,height/2), (left-west,.18,height), plaster,uv=1.5)
 
 def partition(name, x1, y1, x2, y2, z0=0, z1=2.77, surface=plaster):

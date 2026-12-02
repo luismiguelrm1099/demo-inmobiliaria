@@ -35,10 +35,10 @@ const scenes = Object.fromEntries(rooms.map(([id, name, position, heading, exits
   hfov: 100,
   pitch: -6,
   yaw: 0,
-  hotSpots: exits.map(([destination, opening]) => {
+  hotSpots: [...exits.map(([destination, opening]) => {
     const angle = Math.atan2(opening[0] - position[0], opening[1] - position[1]) * 180 / Math.PI;
     return { pitch: -14, yaw: ((angle - heading + 540) % 360) - 180, type: "scene", text: labels[destination], sceneId: destination };
-  }),
+  }), ...(id === "pasillo" ? [{ pitch: -4, yaw: 0, type: "info", text: "Puerta principal" }] : [])],
 }]));
 
 function createTour() {

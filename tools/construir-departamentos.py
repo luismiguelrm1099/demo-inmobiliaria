@@ -545,6 +545,17 @@ pano_points={
     "recamara-3":((-3.04,2.20,1.57),-105),
     "bano-3":((-3.07,4.55,1.57),102),
 }
+if args.mirador:
+    pano_points={
+        "sala":((2.60,-2.15,1.57),158),
+        "cocina":((2.80,1.63,1.58),0),
+        "terraza":((3.72,-6.48,1.61),-84),
+        "pasillo":((-1.45,1.67,1.57),0),
+        "recamara-1":((-3.05,-4.93,1.57),-105),
+        "bano-1":((-3.07,-.85,1.57),102),
+        "recamara-2":((-3.04,.45,1.57),-105),
+        "bano-2":((-3.07,4.55,1.57),102),
+    }
 pano_cameras={}
 for name,(position,yaw) in pano_points.items():
     a=math.radians(yaw)

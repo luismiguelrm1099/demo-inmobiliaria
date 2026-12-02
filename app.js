@@ -7,7 +7,6 @@ const types = {
   b: {
     name: "Horizonte", area: 124, beds: 3, baths: 3,
     description: "Sala y comedor en esquina, cocina con isla, terraza envolvente y tres recámaras.",
-    tour: true,
     gallery: [
       ["living-b", "Sala y terraza envolvente"],
       ["kitchen-b", "Comedor y cocina con isla"],
@@ -27,6 +26,12 @@ const plan = document.querySelector("#plan");
 const planPreview = document.querySelector("#plan-preview");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const gallery = document.querySelector("#gallery-images");
+const galleryDialog = document.querySelector("#gallery-dialog");
+const galleryPreview = document.querySelector("#gallery-preview");
+const galleryCaption = document.querySelector("#gallery-caption");
+galleryDialog.addEventListener("click", (event) => {
+  if (event.target === galleryDialog) galleryDialog.close();
+});
 const fields = Object.fromEntries(
   ["unit", "type-name", "area", "beds", "baths", "description", "plan-caption", "gallery-title"]
     .map((id) => [id, document.getElementById(id)]),
@@ -37,7 +42,6 @@ const viewerViews = document.querySelector("#viewer-views");
 const viewerStatus = document.querySelector("#viewer-status");
 const tourLaunch = document.querySelector("#tour-launch");
 const explore = document.querySelector(".plan-preview");
-const exploreLabel = document.querySelector("#explore-label");
 const exploreDetail = document.querySelector("#explore-detail");
 let viewerPromise;
 let activeView = "plan";
@@ -92,10 +96,6 @@ async function showViewer(view, motion) {
 }
 
 viewerLaunch.addEventListener("click", (event) => showViewer("plan", event.detail > 0));
-explore.addEventListener("click", (event) => {
-  if (types[currentType].tour || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  showViewer("plan", event.detail > 0);
-});
 for (const button of viewerViews.children) {
   button.addEventListener("click", (event) => showViewer(button.dataset.view, event.detail > 0));
 }
@@ -126,17 +126,16 @@ function renderFloor(floor, animatePlan = false) {
   fields.beds.textContent = type.beds;
   fields.baths.textContent = type.baths;
   const tourUrl = `recorrido-horizonte/?piso=${floor.number}`;
-  tourLaunch.hidden = !type.tour;
+  tourLaunch.hidden = false;
   tourLaunch.href = tourUrl;
-  explore.href = type.tour ? tourUrl : "#residencia";
-  exploreLabel.textContent = type.tour ? "Recorrer en 360°" : "Explorar en 3D";
-  exploreDetail.textContent = type.tour ? "Sala, terraza, recámaras y baños" : "Maqueta, interior y exterior";
+  explore.href = tourUrl;
+  exploreDetail.textContent = floor.type === "b" ? "Sala, terraza, recámaras y baños" : "Sala, balcón, recámaras y baños";
   if (currentType === floor.type) return;
 
   currentType = floor.type;
   if (viewerPromise) showViewer(activeView, false);
   fields.description.textContent = type.description;
-  viewerLaunch.textContent = type.tour ? "Ver maqueta 3D" : "Abrir recorrido 3D";
+  viewerLaunch.textContent = "Ver maqueta 3D";
   fields["plan-caption"].textContent = `Maqueta amueblada · Tipo ${type.name}`;
   fields["gallery-title"].textContent = `Galería · ${type.name}`;
   const revision = ++planRevision;
@@ -163,16 +162,20 @@ function renderFloor(floor, animatePlan = false) {
     image.height = 854;
     image.src = `assets/${file}.webp?v=foto`;
     image.alt = label;
-    const link = document.createElement("a");
-    link.className = "gallery-image-link";
-    link.href = image.src;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.setAttribute("aria-label", `Abrir imagen de ${label.toLowerCase()} en otra pestaña`);
-    link.append(image);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "gallery-image-link";
+    button.setAttribute("aria-label", `Ampliar imagen de ${label.toLowerCase()}`);
+    button.append(image);
+    button.addEventListener("click", () => {
+      galleryPreview.src = image.src;
+      galleryPreview.alt = label;
+      galleryCaption.textContent = label;
+      galleryDialog.showModal();
+    });
     const caption = document.createElement("figcaption");
     caption.textContent = label;
-    figure.append(link, caption);
+    figure.append(button, caption);
     return figure;
   }));
 }

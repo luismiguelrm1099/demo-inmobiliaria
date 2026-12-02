@@ -1,4 +1,4 @@
-const rooms = [
+const horizonteRooms = [
   ["sala", "Sala", [2.60, -2.15], 158, [["cocina", [2.8, .3]], ["terraza", [3.72, -5.6]]]],
   ["cocina", "Comedor y cocina", [2.80, 1.63], 0, [["sala", [2.8, -.44]], ["pasillo", [-.85, 1.46]]]],
   ["terraza", "Terraza", [3.72, -6.48], -84, [["sala", [3.72, -5.6]]]],
@@ -14,8 +14,28 @@ const rooms = [
   ["bano-3", "Baño 3", [-3.07, 4.55], 102, [["recamara-3", [-3.64, 4.61]]]],
 ];
 
+const floorParam = new URLSearchParams(location.search).get("piso");
+const floor = /^(?:[1-9]|10|11)$/.test(floorParam) ? Number(floorParam) : 11;
+const isMirador = floor < 11;
+const typeName = isMirador ? "Mirador" : "Horizonte";
+const modelType = isMirador ? "a" : "b";
+const panoramaFolder = isMirador ? "360-mirador" : "360";
+const rooms = isMirador ? [
+  horizonteRooms[0],
+  horizonteRooms[1],
+  ["terraza", "Balcón", [3.72, -6.48], -84, [["sala", [3.72, -5.6]]]],
+  ["pasillo", "Pasillo", [-1.45, 1.67], 0, [
+    ["cocina", [-.85, 1.46]], ["recamara-1", [-2.12, -4.9]], ["recamara-2", [-2.12, .45]],
+  ]],
+  ["recamara-1", "Recámara 1", [-3.05, -4.93], -105, [["pasillo", [-2.12, -4.9]], ["bano-1", [-3.64, -.82]]]],
+  ["bano-1", "Baño 1", [-3.07, -.85], 102, [["recamara-1", [-3.64, -.82]]]],
+  ["recamara-2", "Recámara 2", [-3.04, .45], -105, [["pasillo", [-2.12, .45]], ["bano-2", [-3.64, 4.61]]]],
+  ["bano-2", "Baño 2", [-3.07, 4.55], 102, [["recamara-2", [-3.64, 4.61]]]],
+] : horizonteRooms;
+document.title = `${typeName} · Recorrido 360°`;
+document.querySelector("#tour-type").textContent = typeName;
 const labels = Object.fromEntries(rooms.map(([id, name]) => [id, name]));
-const returnPrefix = "../?piso=11";
+const returnPrefix = `../?piso=${floor}`;
 document.querySelector("#back-to-tower").href = `${returnPrefix}#explorar`;
 document.querySelector("#tour-fallback").href = `${returnPrefix}#galeria`;
 document.querySelector("#tour-plan").href = `${returnPrefix}#residencia`;
@@ -23,6 +43,7 @@ document.querySelector("#tour-plan").href = `${returnPrefix}#residencia`;
 const status = document.querySelector("#tour-status");
 const roomList = document.querySelector("#rooms");
 const panorama = document.querySelector("#panorama");
+if (isMirador) panorama.style.backgroundImage = 'url("../assets/living-a.webp?v=foto")';
 const fallback = document.querySelector("#tour-fallback");
 const liveStage = document.querySelector("#tour-live");
 const liveToggle = document.querySelector("#tour-live-toggle");
@@ -41,7 +62,7 @@ function showFallback() {
 const scenes = Object.fromEntries(rooms.map(([id, name, position, heading, exits]) => [id, {
   title: name,
   type: "equirectangular",
-  panorama: `../assets/360/${id}.jpg?v=detalle`,
+  panorama: `../assets/${panoramaFolder}/${id}.jpg?v=detalle`,
   hfov: 100,
   pitch: -6,
   yaw: 0,
@@ -119,7 +140,7 @@ async function showLiveRoom() {
   const revision = ++liveRevision;
   liveAsset ??= import("../viewer.js?v=detalle").then(async ({ createViewer }) => {
     liveViewer ??= createViewer(liveStage);
-    return { viewer: liveViewer, model: await liveViewer.load("b") };
+    return { viewer: liveViewer, model: await liveViewer.load(modelType) };
   }).catch((error) => {
     liveAsset = undefined;
     throw error;
@@ -131,9 +152,11 @@ async function showLiveRoom() {
     const height = heightByRoom[id] ?? 1.57;
     const yaw = heading * Math.PI / 180;
     const fov = 2 * Math.atan(Math.tan(50 * Math.PI / 180) * liveStage.clientHeight / liveStage.clientWidth) * 180 / Math.PI;
-    const position = [x, height, -y];
-    const target = [x + Math.sin(yaw), height - .105, -y - Math.cos(yaw)];
-    viewer.show("b", model, id, false, [position, target, fov]);
+    const sx = isMirador ? .85 : 1;
+    const sy = isMirador ? .84 : 1;
+    const position = [sx * x, height, -sy * y];
+    const target = [sx * (x + Math.sin(yaw)), height - .105, -sy * (y + Math.cos(yaw))];
+    viewer.show(modelType, model, id, false, [position, target, fov]);
     liveStage.querySelector("canvas").hidden = false;
     status.textContent = `Estás en ${labels[id].toLowerCase()} · maqueta 3D.`;
   } catch {

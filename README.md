@@ -14,7 +14,7 @@ Los datos de ejemplo se editan en `app.js`. Las imágenes de `assets/` son ilust
 
 ## Recorrido y modelos
 
-Horizonte ofrece un recorrido 360° en `recorrido-horizonte/`, con diez panoramas de la misma escena de Blender. Los marcadores enlazan los espacios y el recorrido conserva la unidad seleccionada al regresar a la torre. La escala es conceptual.
+Los pisos 1 al 10 abren el recorrido 360° de Mirador con ocho panoramas. El piso 11 abre Horizonte con diez. La página compartida vive en `recorrido-horizonte/` y selecciona la escena de Blender correspondiente según el piso. Los marcadores enlazan los espacios y el recorrido conserva la unidad seleccionada al regresar a la torre. La escala es conceptual.
 
 Las dos tipologías incluyen una maqueta WebGL de su distribución completa y una galería de imágenes independiente. La vista exterior se comparte entre todos los pisos. Los GLB usan compresión Draco y texturas KTX2. Three.js y Pannellum están incluidos como archivos estáticos, por lo que Coolify puede servir el repositorio con la estrategia **Static**. El mobiliario y los materiales incorporan recursos CC0 de [Poly Haven](https://polyhaven.com/license).
 

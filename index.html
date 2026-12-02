@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#151a20">
   <meta name="description" content="Explora los pisos y departamentos de Altura del Valle, una demo inmobiliaria interactiva.">
   <title>Altura del Valle · Residencias</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=recorridos">
   <script type="importmap">
     {"imports":{"three":"./vendor/three/three.module.min.js"}}
   </script>
-  <script src="app.js?v=galeria-foto" defer></script>
+  <script src="app.js?v=recorridos" defer></script>
 </head>
 <body>
   <header class="header">
@@ -53,7 +53,7 @@
         </div>
         <a class="plan-preview" href="#residencia">
           <img id="plan-preview" src="assets/plan-a.webp" alt="" width="768" height="768">
-          <span><strong id="explore-label">Explorar en 3D</strong><small id="explore-detail">Maqueta, interior y exterior</small></span>
+          <span><strong>Recorrer en 360°</strong><small id="explore-detail">Sala, balcón, recámaras y baños</small></span>
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a class="gallery-link" href="#galeria">Ver imágenes del departamento</a>
@@ -66,7 +66,7 @@
           <h2 id="residence-title">Dentro del departamento</h2>
           <p id="description"></p>
           <a class="viewer-launch viewer-tour-link" id="tour-launch" href="recorrido-horizonte/" hidden>Recorrer en 360°</a>
-          <button class="viewer-launch" id="viewer-launch" type="button" aria-controls="viewer-stage">Abrir recorrido 3D</button>
+          <button class="viewer-launch" id="viewer-launch" type="button" aria-controls="viewer-stage">Ver maqueta 3D</button>
           <p class="disclaimer">El exterior es ilustrativo y se usa en todos los pisos.</p>
         </div>
         <figure>
@@ -91,6 +91,15 @@
       <p class="gallery-note">Recreaciones fotorrealistas basadas en la maqueta de la tipología.</p>
       <div id="gallery-images" class="gallery-grid"></div>
     </section>
+    <dialog id="gallery-dialog" class="gallery-dialog" aria-labelledby="gallery-caption">
+      <form method="dialog">
+        <button type="submit" autofocus>Cerrar</button>
+      </form>
+      <figure>
+        <img id="gallery-preview" alt="">
+        <figcaption id="gallery-caption"></figcaption>
+      </figure>
+    </dialog>
   </main>
   <footer class="header footer">
     <a class="brand" href="#inicio">Altura <i>del Valle</i></a>

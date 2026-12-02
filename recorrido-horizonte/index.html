@@ -9,7 +9,10 @@
   <link rel="stylesheet" href="../vendor/pannellum/pannellum.css">
   <link rel="stylesheet" href="tour.css">
   <script src="../vendor/pannellum/pannellum.js" defer></script>
-  <script src="tour.js" defer></script>
+  <script type="importmap">
+    {"imports":{"three":"../vendor/three/three.module.min.js"}}
+  </script>
+  <script src="tour.js?v=detalle" defer></script>
 </head>
 <body class="tour-page">
   <header class="header">
@@ -23,7 +26,12 @@
     </header>
     <div class="tour-grid">
       <section class="tour-viewport" aria-label="Recorrido panorámico">
+        <div class="tour-modes" role="group" aria-label="Modo de visualización">
+          <button id="tour-pano-toggle" type="button" aria-pressed="true">Panorama 360°</button>
+          <button id="tour-live-toggle" type="button" aria-pressed="false">Maqueta en 3D</button>
+        </div>
         <div id="panorama"></div>
+        <div id="tour-live" class="viewer-stage" hidden></div>
         <p class="tour-status" role="status" id="tour-status">Cargando vista de la sala…</p>
         <p class="tour-disclaimer">Distribución y acabados ilustrativos. La vista exterior se comparte entre pisos.</p>
         <a id="tour-fallback" href="../?piso=11#galeria" hidden>Ver la galería de Horizonte</a>

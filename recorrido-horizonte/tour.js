@@ -24,14 +24,24 @@ const status = document.querySelector("#tour-status");
 const roomList = document.querySelector("#rooms");
 const panorama = document.querySelector("#panorama");
 const fallback = document.querySelector("#tour-fallback");
+const liveStage = document.querySelector("#tour-live");
+const liveToggle = document.querySelector("#tour-live-toggle");
+const panoToggle = document.querySelector("#tour-pano-toggle");
+let currentRoom = "sala";
+let liveMode = false;
+let liveAsset;
+let liveViewer;
+let liveRevision = 0;
+const heightByRoom = { cocina: 1.58, terraza: 1.61 };
 function showFallback() {
+  if (liveMode) return;
   status.textContent = "La vista 360° no está disponible en este navegador.";
   fallback.hidden = false;
 }
 const scenes = Object.fromEntries(rooms.map(([id, name, position, heading, exits]) => [id, {
   title: name,
   type: "equirectangular",
-  panorama: `../assets/360/${id}.jpg`,
+  panorama: `../assets/360/${id}.jpg?v=detalle`,
   hfov: 100,
   pitch: -6,
   yaw: 0,
@@ -59,6 +69,7 @@ try {
   showFallback();
 }
 function selectRoom(id) {
+  currentRoom = id;
   for (const button of roomList.querySelectorAll("button")) {
     button.setAttribute("aria-pressed", button.dataset.room === id);
   }
@@ -77,16 +88,77 @@ for (const [label, group] of [["Zona social", rooms.slice(0, 4)], ["Zona privada
     button.textContent = name;
     button.dataset.room = id;
     button.setAttribute("aria-pressed", id === "sala");
-    button.disabled = !tour;
     button.addEventListener("click", () => {
-      if (tour.getScene() === id) return;
-      tour.loadScene(id);
-      panorama.scrollIntoView({ block: "nearest" });
+      if (currentRoom === id) return;
+      if (liveMode) {
+        selectRoom(id);
+        void showLiveRoom();
+        liveStage.scrollIntoView({ block: "nearest" });
+      } else if (tour) {
+        tour.loadScene(id);
+        panorama.scrollIntoView({ block: "nearest" });
+      }
     });
     section.append(button);
   }
   roomList.append(section);
 }
-tour?.on("scenechange", selectRoom);
-tour?.on("load", () => { status.textContent = `Estás en ${labels[tour.getScene()].toLowerCase()}.`; });
+tour?.on("scenechange", (id) => { if (!liveMode) selectRoom(id); });
+tour?.on("load", () => { if (!liveMode) status.textContent = `Estás en ${labels[tour.getScene()].toLowerCase()}.`; });
 tour?.on("error", showFallback);
+
+function setMode(enabled) {
+  liveMode = enabled;
+  liveStage.hidden = !enabled;
+  panorama.hidden = enabled;
+  liveToggle.setAttribute("aria-pressed", enabled);
+  panoToggle.setAttribute("aria-pressed", !enabled);
+}
+
+async function showLiveRoom() {
+  const revision = ++liveRevision;
+  liveAsset ??= import("../viewer.js?v=detalle").then(async ({ createViewer }) => {
+    liveViewer ??= createViewer(liveStage);
+    return { viewer: liveViewer, model: await liveViewer.load("b") };
+  }).catch((error) => {
+    liveAsset = undefined;
+    throw error;
+  });
+  try {
+    const { viewer, model } = await liveAsset;
+    if (!liveMode || revision !== liveRevision) return;
+    const [id, , [x, y], heading] = rooms.find(([room]) => room === currentRoom);
+    const height = heightByRoom[id] ?? 1.57;
+    const yaw = heading * Math.PI / 180;
+    const fov = 2 * Math.atan(Math.tan(50 * Math.PI / 180) * liveStage.clientHeight / liveStage.clientWidth) * 180 / Math.PI;
+    const position = [x, height, -y];
+    const target = [x + Math.sin(yaw), height - .105, -y - Math.cos(yaw)];
+    viewer.show("b", model, id, false, [position, target, fov]);
+    liveStage.querySelector("canvas").hidden = false;
+    status.textContent = `Estás en ${labels[id].toLowerCase()} · maqueta 3D.`;
+  } catch {
+    if (!liveMode || revision !== liveRevision) return;
+    showPanorama();
+    status.textContent = "La maqueta 3D no pudo cargar. Puedes continuar con el panorama.";
+  }
+}
+
+function showPanorama() {
+  setMode(false);
+  if (!tour) { showFallback(); return; }
+  const id = currentRoom;
+  tour.resize();
+  if (tour.getScene() === id) {
+    status.textContent = `Estás en ${labels[id].toLowerCase()}.`;
+  } else {
+    tour.loadScene(id);
+  }
+}
+
+liveToggle.addEventListener("click", () => {
+  if (liveMode) return;
+  setMode(true);
+  status.textContent = "Cargando maqueta 3D…";
+  void showLiveRoom();
+});
+panoToggle.addEventListener("click", () => { if (liveMode) showPanorama(); });

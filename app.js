@@ -161,7 +161,7 @@ function renderFloor(floor, animatePlan = false) {
     image.loading = "lazy";
     image.width = 1280;
     image.height = 854;
-    image.src = `assets/${file}.webp`;
+    image.src = `assets/${file}.webp?v=foto`;
     image.alt = label;
     const link = document.createElement("a");
     link.className = "gallery-image-link";

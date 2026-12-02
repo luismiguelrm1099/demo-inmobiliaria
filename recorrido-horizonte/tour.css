@@ -4,10 +4,18 @@
 .tour-intro p { margin: .6rem 0 1.5rem; color:#ded9d0; }
 .tour-grid { display:grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem); gap: 1.25rem; align-items:start; }
 .tour-viewport { min-width: 0; }
-#panorama {
+#panorama, #tour-live {
   width:100%; height: min(62svh, 650px); min-height: 360px;
   border-radius: 16px; overflow:hidden; background: center / cover url("../assets/living-b.webp") #20252b;
 }
+#tour-live { background:#20252b; }
+#tour-live[hidden], #panorama[hidden] { display:none; }
+.tour-modes { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.65rem; }
+.tour-modes button {
+  min-height:44px; padding:.45rem .75rem; border:1px solid #74767b; border-radius:8px;
+  color:inherit; background:#20272f; font:inherit; cursor:pointer;
+}
+.tour-modes button[aria-pressed="true"] { color:#171a1b; background:#e2c083; border-color:#e2c083; }
 .tour-status { margin:.65rem 0; color:#e2c083; min-height: 1.5em; }
 .tour-sidebar { background:#20272f; border-radius: 16px; padding:1.15rem; }
 .tour-sidebar h2 { font-size:1.85rem; }
@@ -26,7 +34,7 @@
 .tour-page .pnlm-hotspot { min-height:32px; min-width:32px; }
 @media (max-width: 760px) {
   .tour-grid { grid-template-columns:1fr; }
-  #panorama { height: min(56svh, 510px); min-height: 300px; }
+  #panorama, #tour-live { height: min(56svh, 510px); min-height: 300px; }
   .room-group { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .room-group h3 { grid-column:1/-1; }
 }

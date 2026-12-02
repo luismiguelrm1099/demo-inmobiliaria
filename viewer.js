@@ -163,7 +163,7 @@ export function createViewer(stage) {
       horizon = panorama;
       return apartment;
     },
-    show(nextType, nextModel, nextView, motion) {
+    show(nextType, nextModel, nextView, motion, cameraPreset) {
       const previousView = view;
       transition?.cancel();
       drag = undefined;
@@ -175,7 +175,7 @@ export function createViewer(stage) {
       type = nextType;
       view = nextView;
       const overview = view === "plan";
-      const [position, target, fov = overview ? 43 : 62] = views[type][view];
+      const [position, target, fov = overview ? 43 : 62] = cameraPreset ?? views[type][view];
       model.traverse((object) => {
         if (/^(Plafón|Aro_empotrado|Difusor_empotrado|Cable_colgante|Campana_de_vidrio_opal)/.test(object.name)) {
           object.visible = !overview;

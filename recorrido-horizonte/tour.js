@@ -15,8 +15,7 @@ const rooms = [
 ];
 
 const labels = Object.fromEntries(rooms.map(([id, name]) => [id, name]));
-const floor = new URLSearchParams(location.search).get("piso");
-const returnPrefix = /^(8|9|10|11)$/.test(floor) ? `../?piso=${floor}` : "../?piso=8";
+const returnPrefix = "../?piso=11";
 document.querySelector("#back-to-tower").href = `${returnPrefix}#explorar`;
 document.querySelector("#tour-fallback").href = `${returnPrefix}#galeria`;
 document.querySelector("#tour-plan").href = `${returnPrefix}#residencia`;

@@ -18,7 +18,7 @@ const types = {
 
 const floors = Array.from({ length: 11 }, (_, index) => {
   const number = index + 1;
-  return { number, type: number < 8 ? "a" : "b", reserved: [3, 7, 11].includes(number) };
+  return { number, type: number < 11 ? "a" : "b", reserved: [3, 7, 11].includes(number) };
 });
 const select = document.querySelector("#floor-select");
 const hotspots = document.querySelector("#hotspots");
